@@ -1,0 +1,10 @@
+# Binarios
+gymgo
+*.exe
+*.test
+*.out
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,12 @@
+--- 1. Cotizar con periodos gigantes
+HTTP/1.1 400 Bad Request
+{"error":"periodos inválido: debe estar entre 1 y 120","campo":"periodos"}
+--- 2. Dos pagos de 1.7e308 y luego el reporte de ingresos
+pago1 -> 400
+pago2 -> 400
+HTTP/1.1 200 OK
+{"total":0,"por_metodo":{}}
+--- 3. Plan con precio absurdo y duración enorme
+{"error":"crear plan: precio inválido: debe estar entre 0.01 y 100000","campo":"precio"}
+--- 4. Clase con cupo gigante
+{"error":"crear clase: cupo inválido: debe estar entre 1 y 500","campo":"cupo"}

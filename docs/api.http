@@ -1,0 +1,315 @@
+### ============================================================================
+###  GymGo — Pruebas manuales de todos los servicios web
+### ============================================================================
+###  Cómo usarlo (VS Code):
+###    1. Instala la extensión «REST Client» (autor: Huachao Mao).
+###    2. En una terminal, inicia el servidor:   go run .
+###    3. Abre este archivo y pulsa «Send Request» sobre cada petición, EN ORDEN.
+###
+###  El orden importa: los ids (socio 1, clase 1, pago 1…) suponen que el
+###  servidor se acaba de iniciar. Si ya lo usaste, detén el servidor con
+###  Ctrl+C y vuelve a iniciarlo.
+### ============================================================================
+
+@host = http://localhost:8080
+
+### ---------------------------------------------------------------------------
+### 0. Sistema
+### ---------------------------------------------------------------------------
+
+### 0.1 Lista de todos los servicios disponibles
+GET {{host}}/
+
+### 0.2 El servidor está activo
+GET {{host}}/salud
+
+### ---------------------------------------------------------------------------
+### 1. Planes (el servidor ya trae mensual, trimestral y anual)
+### ---------------------------------------------------------------------------
+
+### 1.1 Listar planes (ordenados por precio)
+GET {{host}}/planes
+
+### 1.2 Crear un plan nuevo
+POST {{host}}/planes
+Content-Type: application/json
+
+{
+  "nombre": "semanal",
+  "precio": 10,
+  "duracion_dias": 7
+}
+
+### 1.3 Cotizar 6 meses del plan mensual SIN descuento
+GET {{host}}/planes/mensual/cotizacion?periodos=6
+
+### 1.4 Cotizar con descuento por permanencia (10 % a los 6 meses)
+GET {{host}}/planes/mensual/cotizacion?periodos=6&descuento=permanencia
+
+### 1.5 Cotizar con una promoción de estudiante (20 %)
+GET {{host}}/planes/mensual/cotizacion?periodos=6&descuento=promocional&porcentaje=20
+
+### ---------------------------------------------------------------------------
+### 2. Socios
+### ---------------------------------------------------------------------------
+
+### 2.1 Registrar a Ana (socio 1)
+POST {{host}}/socios
+Content-Type: application/json
+
+{
+  "nombre": "Ana Pérez",
+  "cedula": "1710034065",
+  "correo": "ana@correo.com"
+}
+
+### 2.2 Registrar a Luis (socio 2)
+POST {{host}}/socios
+Content-Type: application/json
+
+{
+  "nombre": "Luis Mora",
+  "cedula": "0901234567",
+  "correo": "luis@correo.com"
+}
+
+### 2.3 Registrar a Marta (socio 3)
+POST {{host}}/socios
+Content-Type: application/json
+
+{
+  "nombre": "Marta Vera",
+  "cedula": "1712345675",
+  "correo": "marta@correo.com"
+}
+
+### 2.4 Consultar un socio
+GET {{host}}/socios/1
+
+### 2.5 Listar socios activos
+GET {{host}}/socios
+
+### 2.6 Actualizar el correo de Ana
+PUT {{host}}/socios/1
+Content-Type: application/json
+
+{
+  "correo": "ana.perez@correo.com"
+}
+
+### ---------------------------------------------------------------------------
+### 3. Membresías
+### ---------------------------------------------------------------------------
+
+### 3.1 Asignar el plan mensual a Ana
+POST {{host}}/socios/1/membresia
+Content-Type: application/json
+
+{
+  "plan": "mensual"
+}
+
+### 3.2 Asignar el plan mensual a Luis
+POST {{host}}/socios/2/membresia
+Content-Type: application/json
+
+{
+  "plan": "mensual"
+}
+
+### 3.3 Consultar la membresía de Ana
+GET {{host}}/socios/1/membresia
+
+### 3.4 Renovar la membresía de Ana (se suma al final del periodo actual)
+POST {{host}}/socios/1/membresia/renovar
+
+### ---------------------------------------------------------------------------
+### 4. Pagos
+### ---------------------------------------------------------------------------
+
+### 4.1 Métodos de pago aceptados y su comisión (interfaz MetodoPago)
+GET {{host}}/metodos-pago
+
+### 4.2 Ana paga el plan mensual con tarjeta (30 + 3,5 % = 31.05)
+POST {{host}}/pagos
+Content-Type: application/json
+
+{
+  "socio_id": 1,
+  "monto": 30,
+  "metodo": "tarjeta"
+}
+
+### 4.3 Luis paga en efectivo (sin comisión)
+POST {{host}}/pagos
+Content-Type: application/json
+
+{
+  "socio_id": 2,
+  "monto": 30,
+  "metodo": "efectivo"
+}
+
+### 4.4 Consultar un pago
+GET {{host}}/pagos/1
+
+### 4.5 Comprobante del pago
+GET {{host}}/pagos/1/comprobante
+
+### 4.6 Historial de pagos de Ana
+GET {{host}}/socios/1/pagos
+
+### 4.7 Reporte de ingresos (sin límites de fecha)
+GET {{host}}/reportes/ingresos
+
+### ---------------------------------------------------------------------------
+### 5. Clases y reservas
+### ---------------------------------------------------------------------------
+
+### 5.1 Programar una clase con 2 cupos para mañana a las 18:00
+POST {{host}}/clases
+Content-Type: application/json
+
+{
+  "nombre": "Spinning",
+  "cupo": 2,
+  "horario": "{{$datetime iso8601 1 d}}"
+}
+
+### 5.2 Listar clases
+GET {{host}}/clases
+
+### 5.3 Ana reserva un cupo
+POST {{host}}/clases/1/reservas
+Content-Type: application/json
+
+{
+  "socio_id": 1
+}
+
+### 5.4 Luis reserva el segundo cupo
+POST {{host}}/clases/1/reservas
+Content-Type: application/json
+
+{
+  "socio_id": 2
+}
+
+### 5.5 Consultar la clase y sus inscritos (queda llena)
+GET {{host}}/clases/1
+
+### 5.6 Cancelar la reserva de Ana (libera un cupo)
+DELETE {{host}}/clases/1/reservas/1
+
+### ---------------------------------------------------------------------------
+### 6. Asistencia
+### ---------------------------------------------------------------------------
+
+### 6.1 Ana entra al gimnasio
+POST {{host}}/socios/1/entrada
+
+### 6.2 ¿Cuántos socios hay dentro?
+GET {{host}}/asistencia/presentes
+
+### 6.3 Ana sale del gimnasio
+POST {{host}}/socios/1/salida
+
+### 6.4 Visitas de Ana
+GET {{host}}/socios/1/asistencias
+
+### ---------------------------------------------------------------------------
+### 7. Baja y reactivación de un socio
+### ---------------------------------------------------------------------------
+
+### 7.1 Dar de baja a Luis (no se borra su historial)
+DELETE {{host}}/socios/2
+
+### 7.2 Listar todos, incluidos los dados de baja
+GET {{host}}/socios?estado=todos
+
+### 7.3 Reactivar a Luis
+POST {{host}}/socios/2/reactivar
+
+### ---------------------------------------------------------------------------
+### 8. CASOS DE ERROR (cada uno debe responder con el código indicado)
+### ---------------------------------------------------------------------------
+
+### 8.1 Cédula repetida → 409
+POST {{host}}/socios
+Content-Type: application/json
+
+{
+  "nombre": "Otra Persona",
+  "cedula": "1710034065",
+  "correo": "otra@correo.com"
+}
+
+### 8.2 Cédula inválida → 400, con "campo": "cédula"
+POST {{host}}/socios
+Content-Type: application/json
+
+{
+  "nombre": "Pedro Ruiz",
+  "cedula": "1710034066",
+  "correo": "pedro@correo.com"
+}
+
+### 8.3 Campo mal escrito → 400 «campo desconocido»
+POST {{host}}/socios
+Content-Type: application/json
+
+{
+  "nombre": "Pedro Ruiz",
+  "cedula": "1710034065",
+  "corrreo": "pedro@correo.com"
+}
+
+### 8.4 Socio inexistente → 404
+GET {{host}}/socios/999
+
+### 8.5 Id que no es un número → 400
+GET {{host}}/socios/abc
+
+### 8.6 Marta no tiene membresía: no puede reservar → 403
+POST {{host}}/clases/1/reservas
+Content-Type: application/json
+
+{
+  "socio_id": 3
+}
+
+### 8.7 Marta no tiene membresía: no puede entrar → 403
+POST {{host}}/socios/3/entrada
+
+### 8.8 Método de pago inexistente → 400
+POST {{host}}/pagos
+Content-Type: application/json
+
+{
+  "socio_id": 1,
+  "monto": 30,
+  "metodo": "bitcoin"
+}
+
+### 8.9 Monto negativo → 400
+POST {{host}}/pagos
+Content-Type: application/json
+
+{
+  "socio_id": 1,
+  "monto": -5,
+  "metodo": "efectivo"
+}
+
+### 8.10 Plan repetido → 409
+POST {{host}}/planes
+Content-Type: application/json
+
+{
+  "nombre": "mensual",
+  "precio": 99,
+  "duracion_dias": 30
+}
+
+### 8.11 Ruta inexistente → 404 (en JSON)
+GET {{host}}/no-existe

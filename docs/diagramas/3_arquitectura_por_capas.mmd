@@ -1,0 +1,70 @@
+classDiagram
+direction TB
+
+class servidor {
+  <<api>>
+  -Servicio servicio
+  +crearSocio(w, r)
+  +reservarCupo(w, r)
+  +crearPago(w, r)
+  +… 28 servicios web
+}
+class Servicio {
+  <<gimnasio>>
+  -sync.RWMutex mu
+  -func() time.Time reloj
+  -Registro registro
+  -Gestor gestor
+  -Agenda agenda
+  -Control control
+  -Caja caja
+  -map~string,MetodoPago~ metodos
+  +RegistrarSocio(nombre, cedula, correo string) (SocioDTO, error)
+  +ReservarCupo(idClase, idSocio int) (ClaseDTO, error)
+  +RegistrarPago(idSocio int, monto float64, metodo string, fecha time.Time) (PagoDTO, error)
+  +Ingresos(desde, hasta time.Time) IngresosDTO
+}
+class SocioDTO {
+  <<dto>>
+  +int ID  json:id
+  +string Nombre  json:nombre
+  +string Correo  json:correo
+  +bool Activo  json:activo
+}
+class ClaseDTO {
+  <<dto>>
+  +int ID  json:id
+  +int CupoMaximo  json:cupo_maximo
+  +[]int Inscritos  json:inscritos
+}
+class PagoDTO {
+  <<dto>>
+  +int ID  json:id
+  +float64 Total  json:total
+  +string Metodo  json:metodo
+}
+class Registro {
+  <<socios>>
+}
+class Gestor {
+  <<membresias>>
+}
+class Agenda {
+  <<clases>>
+}
+class Control {
+  <<asistencia>>
+}
+class Caja {
+  <<pagos>>
+}
+
+servidor --> Servicio : única dependencia
+Servicio *-- Registro
+Servicio *-- Gestor
+Servicio *-- Agenda
+Servicio *-- Control
+Servicio *-- Caja
+Servicio ..> SocioDTO : devuelve copias
+Servicio ..> ClaseDTO : devuelve copias
+Servicio ..> PagoDTO : devuelve copias

@@ -1,0 +1,76 @@
+classDiagram
+direction LR
+
+class Descuento {
+  <<interface>>
+  +Nombre() string
+  +Aplicar(total float64, meses int) float64
+}
+class SinDescuento
+class DescuentoPorPermanencia
+class DescuentoPromocional {
+  -string nombre
+  -float64 porcentaje
+}
+Descuento <|.. SinDescuento
+Descuento <|.. DescuentoPorPermanencia
+Descuento <|.. DescuentoPromocional
+class Plan {
+  +Cotizar(periodos int, d Descuento) (float64, error)
+}
+Plan ..> Descuento : usa (polimorfismo)
+
+class MetodoPago {
+  <<interface>>
+  +Nombre() string
+  +Comision(monto float64) float64
+}
+class Efectivo
+class Tarjeta {
+  -float64 porcentaje
+}
+class Transferencia {
+  -float64 costoFijo
+}
+MetodoPago <|.. Efectivo
+MetodoPago <|.. Tarjeta
+MetodoPago <|.. Transferencia
+class Caja {
+  +Registrar(idSocio int, monto float64, metodo MetodoPago, fecha time.Time) (*Pago, error)
+}
+Caja ..> MetodoPago : usa (polimorfismo)
+
+class ConsultaSocios {
+  <<interface>>
+  +EstaActivo(id int) bool
+}
+class BuscadorSocios {
+  <<interface>>
+  +Buscar(id int) (*Socio, error)
+}
+class ValidadorMembresia {
+  <<interface>>
+  +Vigente(idSocio int, fecha time.Time) bool
+}
+class Registro
+class Gestor
+class Agenda
+class Control
+ConsultaSocios <|.. Registro
+BuscadorSocios <|.. Registro
+ValidadorMembresia <|.. Gestor
+Gestor ..> ConsultaSocios : necesita
+Caja ..> BuscadorSocios : necesita
+Agenda ..> ValidadorMembresia : necesita
+Control ..> ValidadorMembresia : necesita
+
+class error {
+  <<interface>>
+  +Error() string
+}
+class ErrorCampo {
+  +string Campo
+  +string Motivo
+  +Error() string
+}
+error <|.. ErrorCampo

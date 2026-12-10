@@ -1,0 +1,76 @@
+################ TestConcurrencia_LaMismaCedulaSoloSeRegistraUnaVez
+WARNING: DATA RACE
+Read at 0x00c00011b8c0 by goroutine 194:
+Previous write at 0x00c00011b8c0 by goroutine 190:
+WARNING: DATA RACE
+Read at 0x00c00042d128 by goroutine 194:
+Previous write at 0x00c00042d128 by goroutine 190:
+WARNING: DATA RACE
+Write at 0x00c000116250 by goroutine 190:
+--- FAIL: TestConcurrencia_LaMismaCedulaSoloSeRegistraUnaVez (0.04s)
+FAIL
+FAIL	gymgo/internal/api	0.055s
+FAIL
+################ TestConcurrencia_LasReservasNoSobrevendenElCupo
+WARNING: DATA RACE
+Read at 0x00c000130b28 by goroutine 344:
+Previous write at 0x00c000130b28 by goroutine 398:
+WARNING: DATA RACE
+Read at 0x00c00001ba70 by goroutine 344:
+Previous write at 0x00c00001ba70 by goroutine 11:
+WARNING: DATA RACE
+Read at 0x00c000130b28 by goroutine 344:
+Previous write at 0x00c000130b28 by goroutine 11:
+--- FAIL: TestConcurrencia_LasReservasNoSobrevendenElCupo (0.08s)
+FAIL
+FAIL	gymgo/internal/api	0.092s
+FAIL
+################ TestConcurrencia_LecturasYEscriturasMezcladas
+WARNING: DATA RACE
+Read at 0x00c0000a5890 by goroutine 189:
+Previous write at 0x00c0000a5890 by goroutine 250:
+WARNING: DATA RACE
+Read at 0x00c0000ef418 by goroutine 319:
+Previous write at 0x00c0000ef418 by goroutine 148:
+WARNING: DATA RACE
+Read at 0x00c0004c9ad8 by goroutine 319:
+Previous write at 0x00c0004c9ad8 by goroutine 148:
+WARNING: DATA RACE
+Read at 0x00c0004c9aa0 by goroutine 319:
+Previous write at 0x00c0004c9aa0 by goroutine 148:
+WARNING: DATA RACE
+Read at 0x00c0004c9aa8 by goroutine 319:
+
+################ SIN -race (5 ejecuciones de cada prueba, servicio sin candados)
+--- TestConcurrencia_LaMismaCedulaSoloSeRegistraUnaVez (ejecución 1)
+ok  	gymgo/internal/api	0.019s
+--- TestConcurrencia_LaMismaCedulaSoloSeRegistraUnaVez (ejecución 2)
+ok  	gymgo/internal/api	0.030s
+--- TestConcurrencia_LaMismaCedulaSoloSeRegistraUnaVez (ejecución 3)
+ok  	gymgo/internal/api	0.030s
+--- TestConcurrencia_LaMismaCedulaSoloSeRegistraUnaVez (ejecución 4)
+ok  	gymgo/internal/api	0.027s
+--- TestConcurrencia_LaMismaCedulaSoloSeRegistraUnaVez (ejecución 5)
+ok  	gymgo/internal/api	0.023s
+--- TestConcurrencia_LasReservasNoSobrevendenElCupo (ejecución 1)
+ok  	gymgo/internal/api	0.044s
+--- TestConcurrencia_LasReservasNoSobrevendenElCupo (ejecución 2)
+ok  	gymgo/internal/api	0.036s
+--- TestConcurrencia_LasReservasNoSobrevendenElCupo (ejecución 3)
+ok  	gymgo/internal/api	0.035s
+--- TestConcurrencia_LasReservasNoSobrevendenElCupo (ejecución 4)
+ok  	gymgo/internal/api	0.028s
+--- TestConcurrencia_LasReservasNoSobrevendenElCupo (ejecución 5)
+ok  	gymgo/internal/api	0.034s
+--- TestConcurrencia_AltasSimultaneasNoPierdenNiRepitenSocios (ejecución 1)
+ok  	gymgo/internal/api	0.032s
+--- TestConcurrencia_AltasSimultaneasNoPierdenNiRepitenSocios (ejecución 2)
+ok  	gymgo/internal/api	0.039s
+--- TestConcurrencia_AltasSimultaneasNoPierdenNiRepitenSocios (ejecución 3)
+--- FAIL: TestConcurrencia_AltasSimultaneasNoPierdenNiRepitenSocios (0.03s)
+    concurrencia_test.go:63: los ids deben ser 1..100 sin repetir ni saltar; en la posición 38 hay 38
+--- TestConcurrencia_AltasSimultaneasNoPierdenNiRepitenSocios (ejecución 4)
+ok  	gymgo/internal/api	0.034s
+--- TestConcurrencia_AltasSimultaneasNoPierdenNiRepitenSocios (ejecución 5)
+--- FAIL: TestConcurrencia_AltasSimultaneasNoPierdenNiRepitenSocios (0.03s)
+    concurrencia_test.go:63: los ids deben ser 1..100 sin repetir ni saltar; en la posición 33 hay 33

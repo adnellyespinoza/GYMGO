@@ -1,0 +1,9 @@
+ok  	gymgo/internal/api	1.714s	coverage: 88.1% of statements
+ok  	gymgo/internal/asistencia	1.021s	coverage: 94.9% of statements
+ok  	gymgo/internal/clases	1.018s	coverage: 91.2% of statements
+ok  	gymgo/internal/gimnasio	1.152s	coverage: 60.8% of statements
+ok  	gymgo/internal/membresias	1.015s	coverage: 90.1% of statements
+ok  	gymgo/internal/pagos	1.017s	coverage: 92.1% of statements
+ok  	gymgo/internal/socios	1.014s	coverage: 86.7% of statements
+ok  	gymgo/internal/validacion	1.013s	coverage: 91.7% of statements
+total:						(statements)		93.6%

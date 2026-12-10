@@ -1,0 +1,8 @@
+2026/12/08 15:03:08 GymGo escuchando en http://localhost:18083 (Ctrl+C para detener)
+2026/12/08 15:03:09 POST   /socios                                  201 (317µs)
+2026/12/08 15:03:09 GET    /planes/mensual/cotizacion?periodos=9223372036854775807&descuento=permanencia 200 (90µs)
+2026/12/08 15:03:09 POST   /pagos                                   201 (154µs)
+2026/12/08 15:03:09 POST   /pagos                                   201 (59µs)
+2026/12/08 15:03:09 GET    /reportes/ingresos                       200 (75µs)
+2026/12/08 15:03:09 POST   /planes                                  201 (86µs)
+2026/12/08 15:03:09 POST   /clases                                  201 (99µs)

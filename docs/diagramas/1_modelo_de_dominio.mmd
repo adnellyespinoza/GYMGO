@@ -1,0 +1,133 @@
+classDiagram
+direction TB
+
+class Socio {
+  -int id
+  -string nombre
+  -string cedula
+  -string correo
+  -bool activo
+  -time.Time fechaAlta
+  +ID() int
+  +Nombre() string
+  +Correo() string
+  +Activo() bool
+  +SetNombre(nombre string) error
+  +SetCorreo(correo string) error
+  +DarDeBaja() error
+  +Reactivar() error
+}
+class Registro {
+  -map~int,*Socio~ socios
+  -map~string,int~ idPorCedula
+  -int siguienteID
+  +Registrar(nombre, cedula, correo string, fecha time.Time) (*Socio, error)
+  +Buscar(id int) (*Socio, error)
+  +BuscarPorCedula(cedula string) (*Socio, error)
+  +EstaActivo(id int) bool
+  +DarDeBaja(id int) error
+  +ListarActivos() []*Socio
+  +ListarTodos() []*Socio
+}
+
+class Plan {
+  -string nombre
+  -float64 precio
+  -int duracionDias
+  +Nombre() string
+  +Precio() float64
+  +DuracionDias() int
+  +Cotizar(periodos int, d Descuento) (float64, error)
+}
+class Membresia {
+  -int idSocio
+  -Plan plan
+  -time.Time inicio
+  -time.Time fin
+  +Vigente(fecha time.Time) bool
+  +Renovar(hoy time.Time) time.Time
+  +DiasRestantes(hoy time.Time) int
+}
+class Gestor {
+  -ConsultaSocios socios
+  -map~string,Plan~ planes
+  -map~int,*Membresia~ membresias
+  +CrearPlan(nombre string, precio float64, duracionDias int) error
+  +ListarPlanes() []Plan
+  +Asignar(idSocio int, plan string, inicio time.Time) (*Membresia, error)
+  +Membresia(idSocio int) (*Membresia, error)
+  +Renovar(idSocio int, hoy time.Time) (*Membresia, error)
+  +Vigente(idSocio int, fecha time.Time) bool
+}
+
+class Clase {
+  -int id
+  -string nombre
+  -int cupoMaximo
+  -time.Time horario
+  -[]int inscritos
+  +Reservar(idSocio int) error
+  +Cancelar(idSocio int) error
+  +CuposDisponibles() int
+  +Inscritos() []int
+  +SetCupo(cupo int) error
+}
+class Agenda {
+  -map~int,*Clase~ clases
+  -ValidadorMembresia membresias
+  +Crear(nombre string, cupo int, horario time.Time) (*Clase, error)
+  +Reservar(idClase, idSocio int) error
+  +Cancelar(idClase, idSocio int) error
+  +Listar() []*Clase
+}
+
+class Visita {
+  -int idSocio
+  -time.Time entrada
+  -time.Time salida
+  -bool abierta
+  +Duracion() time.Duration
+  +Abierta() bool
+}
+class Control {
+  -ValidadorMembresia membresias
+  -map~int,*Visita~ abiertas
+  -map~int,[]*Visita~ historial
+  +RegistrarEntrada(idSocio int, momento time.Time) (*Visita, error)
+  +RegistrarSalida(idSocio int, momento time.Time) (*Visita, error)
+  +Contar(idSocio int, desde, hasta time.Time) int
+  +Presentes() int
+}
+
+class Pago {
+  -int id
+  -int idSocio
+  -float64 monto
+  -float64 comision
+  -string metodo
+  -time.Time fecha
+  +Total() float64
+  +Comprobante(nombreSocio string) string
+}
+class Caja {
+  -BuscadorSocios socios
+  -[]*Pago pagos
+  -map~int,[]*Pago~ porSocio
+  +Registrar(idSocio int, monto float64, metodo MetodoPago, fecha time.Time) (*Pago, error)
+  +PagosDeSocio(idSocio int) []*Pago
+  +TotalIngresos(desde, hasta time.Time) float64
+  +IngresosPorMetodo(desde, hasta time.Time) map~string,float64~
+  +Comprobante(idPago int) (string, error)
+}
+
+Registro "1" o-- "*" Socio : guarda
+Gestor "1" o-- "*" Plan : catálogo
+Gestor "1" o-- "*" Membresia : una por socio
+Membresia --> Plan : contrata
+Membresia ..> Socio : idSocio
+Agenda "1" o-- "*" Clase : programa
+Clase ..> Socio : inscritos (ids)
+Control "1" o-- "*" Visita : registra
+Visita ..> Socio : idSocio
+Caja "1" o-- "*" Pago : cobra
+Pago ..> Socio : idSocio
